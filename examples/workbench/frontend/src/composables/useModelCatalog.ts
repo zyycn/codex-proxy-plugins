@@ -48,7 +48,7 @@ export function useModelCatalog(snapshot: Ref<WorkbenchSnapshot | undefined>) {
     catch (cause) {
       if (active) {
         modelId.value = ''
-        error.value = cause instanceof Error ? cause.message : '无法载入模型，请切换 Key 后重试'
+        error.value = cause instanceof Error ? cause.message : '无法载入模型列表'
       }
     }
     finally {

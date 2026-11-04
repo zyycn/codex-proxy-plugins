@@ -109,7 +109,7 @@ export function useExampleRunner(snapshot: Ref<WorkbenchSnapshot | undefined>, r
     }
     catch (cause) {
       if (!abort.signal.aborted)
-        update(id, { phase: 'error', error: cause instanceof Error ? cause.message : '操作失败，请重试' })
+        update(id, { phase: 'error', error: cause instanceof Error ? cause.message : '示例执行失败' })
     }
     finally {
       if (!disposed) {

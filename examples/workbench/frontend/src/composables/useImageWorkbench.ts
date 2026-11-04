@@ -114,7 +114,7 @@ export function useImageWorkbench(snapshot: Ref<WorkbenchSnapshot | undefined>) 
     }
     catch (cause) {
       if (!disposed && !current.signal.aborted)
-        updateTurn(turn.id, { status: 'error', error: cause instanceof Error ? cause.message : '请求失败，请重试' })
+        updateTurn(turn.id, { status: 'error', error: cause instanceof Error ? cause.message : '图片请求失败' })
     }
     finally {
       if (controller === current) {

@@ -80,7 +80,7 @@ export async function sendImageRequest(input: ImageRequest): Promise<ImageReply>
   const image = output.find(item => item.type === 'image_generation_call' && typeof item.result === 'string' && item.result)
   const text = outputText({ ...document, output })
   if (!image && !text)
-    throw new Error('模型没有返回图片或文字，请重试')
+    throw new Error('模型未返回图片或文字')
   return { responseId, output, imageUrl: image ? imageDataUrl(image.result as string) : '', text }
 }
 

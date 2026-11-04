@@ -44,7 +44,7 @@ export function useTaskHistory() {
       return tasks.value
     }
     catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '无法载入历史记录，请重试'
+      error.value = cause instanceof Error ? cause.message : '无法载入历史记录'
     }
     finally {
       loading.value = false

@@ -160,7 +160,7 @@ export function useTextWorkbench(options: UseTextWorkbenchOptions) {
         || sourceKind.value !== 'url' || sourceUrl.value.trim() !== requestedUrl) {
         return
       }
-      notification.error({ message: cause instanceof Error ? cause.message : '读取网页失败，请稍后重试' })
+      notification.error({ message: cause instanceof Error ? cause.message : '读取网页失败' })
     }
     finally {
       if (taskEpoch.isCurrent(currentTask) && fetchEpoch.isCurrent(currentFetch))
@@ -226,7 +226,7 @@ export function useTextWorkbench(options: UseTextWorkbenchOptions) {
       }
       else {
         phase.value = 'error'
-        notification.error({ message: cause instanceof Error ? cause.message : '生成失败，请重试' })
+        notification.error({ message: cause instanceof Error ? cause.message : '生成失败' })
       }
       await options.refreshSnapshot()
       if (!isCurrent())
