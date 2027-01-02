@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 2,
+  "name": "scheduler",
+  "displayName": "选择账号",
+  "publisher": "codex-proxy",
+  "version": "0.1.0",
+  "description": "切换候选账号的负载和可用性，观察选号决策",
+  "license": "Apache-2.0",
+  "engines": {
+    "codex-proxy-rs": ">=3.72.0, <4.0.0"
+  },
+  "main": "bin/plugin",
+  "runtime": "trustedProcess",
+  "contributes": {
+    "scheduler": {
+      "version": 6
+    }
+  },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

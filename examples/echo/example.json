@@ -1,0 +1,26 @@
+{
+  "group": "插件交互",
+  "requirement": "安装后从插件管理页进入，无需模型或客户端 Key",
+  "source": "backend/src/echo.rs",
+  "labels": [
+    "发送内容",
+    "接口回复"
+  ],
+  "cases": [
+    {
+      "id": "hello",
+      "label": "中文文本",
+      "explanation": "以 UTF-8 发送消息，接口原样返回文本。"
+    },
+    {
+      "id": "empty",
+      "label": "空内容",
+      "explanation": "空字符串没有有效字节，接口拒绝请求。"
+    },
+    {
+      "id": "limit",
+      "label": "超出限制",
+      "explanation": "每个「你」占 3 个字节，1,366 个字共 4,098 字节，超过接口上限。"
+    }
+  ]
+}

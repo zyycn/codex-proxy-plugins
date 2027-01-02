@@ -1,0 +1,130 @@
+{
+  "busy": {
+    "detail": "2 个可用",
+    "input": "3 个候选",
+    "output": "交回宿主",
+    "rows": [
+      {
+        "available": false,
+        "capacity": 10,
+        "load": 10,
+        "name": "Atlas",
+        "pinned": true,
+        "weight": 100
+      },
+      {
+        "available": true,
+        "capacity": 10,
+        "load": 2,
+        "name": "Studio",
+        "pinned": false,
+        "weight": 100
+      },
+      {
+        "available": true,
+        "capacity": 10,
+        "load": 5,
+        "name": "Lab",
+        "pinned": false,
+        "weight": 200
+      }
+    ],
+    "status": "delegate"
+  },
+  "full": {
+    "detail": "0 个可用",
+    "input": "3 个候选",
+    "output": "交回宿主",
+    "rows": [
+      {
+        "available": false,
+        "capacity": 10,
+        "load": 10,
+        "name": "Atlas",
+        "pinned": false,
+        "weight": 100
+      },
+      {
+        "available": false,
+        "capacity": 10,
+        "load": 10,
+        "name": "Studio",
+        "pinned": false,
+        "weight": 100
+      },
+      {
+        "available": false,
+        "capacity": 10,
+        "load": 10,
+        "name": "Lab",
+        "pinned": false,
+        "weight": 200
+      }
+    ],
+    "status": "delegate"
+  },
+  "load": {
+    "detail": "3 个可用",
+    "input": "3 个候选",
+    "output": "Studio",
+    "rows": [
+      {
+        "available": true,
+        "capacity": 10,
+        "load": 8,
+        "name": "Atlas",
+        "pinned": false,
+        "weight": 100
+      },
+      {
+        "available": true,
+        "capacity": 10,
+        "load": 2,
+        "name": "Studio",
+        "pinned": false,
+        "weight": 100
+      },
+      {
+        "available": true,
+        "capacity": 10,
+        "load": 5,
+        "name": "Lab",
+        "pinned": false,
+        "weight": 200
+      }
+    ],
+    "status": "pick"
+  },
+  "pinned": {
+    "detail": "3 个可用",
+    "input": "3 个候选",
+    "output": "Atlas",
+    "rows": [
+      {
+        "available": true,
+        "capacity": 10,
+        "load": 8,
+        "name": "Atlas",
+        "pinned": true,
+        "weight": 100
+      },
+      {
+        "available": true,
+        "capacity": 10,
+        "load": 2,
+        "name": "Studio",
+        "pinned": false,
+        "weight": 100
+      },
+      {
+        "available": true,
+        "capacity": 10,
+        "load": 5,
+        "name": "Lab",
+        "pinned": false,
+        "weight": 200
+      }
+    ],
+    "status": "pick"
+  }
+}

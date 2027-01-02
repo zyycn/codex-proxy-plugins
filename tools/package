@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+if [[ $# -lt 1 || $# -gt 2 || ! $1 =~ ^[a-z0-9][a-z0-9_-]*$ || ! -f "examples/$1/plugin.json" ]]; then
+  echo '用法：bash tools/package <示例目录名> [目标平台]' >&2
+  exit 2
+fi
+
+example="examples/$1"
+target="${2:-$(rustc -vV | awk '/^host: / {print $2}')}"
+case "$target" in
+  x86_64-unknown-linux-gnu|aarch64-unknown-linux-gnu|aarch64-apple-darwin) ;;
+  *) echo "不支持的插件目标平台：$target" >&2; exit 2 ;;
+esac
+cli="${PLUGIN_CLI:-cpr-plugin}"
+if ! command -v "$cli" >/dev/null; then
+  echo '请安装 cpr-plugin 或通过 PLUGIN_CLI 指定可执行文件' >&2
+  exit 1
+fi
+
+manifest="$example/backend/Cargo.toml"
+target_dir="${CARGO_TARGET_DIR:-$example/backend/target}"
+binary=$(
+  cargo metadata --manifest-path "$manifest" --format-version 1 --no-deps --locked |
+    jq -er '[.packages[].targets[] | select(.kind | index("bin")) | .name]
+      | if length == 1 then .[0] else error("每个示例必须提供唯一的插件二进制目标") end'
+)
+args=(--manifest "$example/plugin.json" --target "$target" --binary "$target_dir/$target/release/$binary")
+if [[ -d "$example/frontend" ]]; then
+  pnpm --dir "$example/frontend" build
+  args+=(--resource-map web=frontend/dist)
+fi
+cargo build --manifest-path "$manifest" --locked --release --bin "$binary" \
+  --target "$target" --target-dir "$target_dir"
+"$cli" check "${args[@]}"
+
+# 只验证本次打包输出的校验文件，避免误用 dist 下的历史制品。
+outputs=$("$cli" package "${args[@]}" --output-dir dist)
+printf '%s\n' "$outputs"
+checksum="${outputs##*$'\n'}"
+(cd dist && shasum -a 256 -c "${checksum##*/}")

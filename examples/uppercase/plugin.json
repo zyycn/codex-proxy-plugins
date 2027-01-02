@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 2,
+  "name": "uppercase",
+  "displayName": "改写输入",
+  "publisher": "codex-proxy",
+  "version": "0.1.0",
+  "description": "比较请求经过中间件前后的文本和下游状态",
+  "license": "Apache-2.0",
+  "engines": {
+    "codex-proxy-rs": ">=3.71.0, <4.0.0"
+  },
+  "main": "bin/plugin",
+  "runtime": "trustedProcess",
+  "contributes": {
+    "middleware": {
+      "version": 7,
+      "stages": [
+        "request"
+      ],
+      "inputFormats": [
+        "openai"
+      ],
+      "outputFormats": [
+        "openai"
+      ]
+    }
+  },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "group": "请求处理",
+  "requirement": "仅在隔离环境绑定 request 阶段，选择 OpenAI Responses 文本请求",
+  "source": "backend/src/uppercase.rs",
+  "labels": [
+    "输入文本",
+    "下游收到"
+  ],
+  "cases": [
+    {
+      "id": "marked",
+      "label": "命中改写",
+      "explanation": "仅消费 metadata.example_uppercase 为字符串 true 的标记。保留其他字段，向下游发送一次。"
+    },
+    {
+      "id": "pass",
+      "label": "原样透传",
+      "explanation": "没有演示标记，SDK 保留原始正文，包括空格和字段顺序。"
+    },
+    {
+      "id": "error",
+      "label": "下游失败",
+      "explanation": "下游已收到改写后的文本并返回 503。中间件原样传回错误，没有重试。"
+    }
+  ]
+}

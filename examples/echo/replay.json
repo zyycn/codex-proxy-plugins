@@ -1,0 +1,20 @@
+{
+  "empty": {
+    "detail": "0 B",
+    "input": "（空字符串）",
+    "output": "文本须为 1–4096 个 UTF-8 字节，且不含控制字符",
+    "status": "HTTP 400"
+  },
+  "hello": {
+    "detail": "15 B",
+    "input": "你好，插件",
+    "output": "你好，插件",
+    "status": "HTTP 200"
+  },
+  "limit": {
+    "detail": "4098 B",
+    "input": "「你」× 1,366",
+    "output": "文本须为 1–4096 个 UTF-8 字节，且不含控制字符",
+    "status": "HTTP 400"
+  }
+}

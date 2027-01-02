@@ -1,0 +1,20 @@
+{
+  "error": {
+    "detail": "1 次 next",
+    "input": "hello 插件",
+    "output": "HELLO 插件",
+    "status": "HTTP 503"
+  },
+  "marked": {
+    "detail": "1 次 next",
+    "input": "hello 插件",
+    "output": "HELLO 插件",
+    "status": "HTTP 200"
+  },
+  "pass": {
+    "detail": "1 次 next",
+    "input": "hello 插件",
+    "output": "hello 插件",
+    "status": "HTTP 200"
+  }
+}

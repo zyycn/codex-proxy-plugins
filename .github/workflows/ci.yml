@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  RUST_MIN_STACK: 16777216
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    outputs:
+      examples: ${{ steps.list.outputs.examples }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        name: Discover plugin manifests
+        shell: python
+        run: |
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          examples = []
+          for manifest in sorted(Path("examples").glob("*/plugin.json")):
+              directory = manifest.parent
+              if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", directory.name):
+                  raise SystemExit(f"Invalid example directory: {directory}")
+              examples.append({"slug": directory.name, "frontend": (directory / "frontend").is_dir()})
+          if not examples:
+              raise SystemExit("No examples found")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("examples=" + json.dumps(examples), file=output)
+
+  example:
+    needs: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.discover.outputs.examples) }}
+    env:
+      SLUG: ${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: 1.99.1
+          components: rustfmt,clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: examples/${{ matrix.slug }}/backend -> target
+          cache-targets: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        if: matrix.frontend
+        with:
+          package_json_file: examples/${{ matrix.slug }}/frontend/package.json
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        if: matrix.frontend
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: examples/${{ matrix.slug }}/frontend/pnpm-lock.yaml
+      - name: Install CLI matching the SDK
+        run: cargo install --locked --git https://github.com/zyycn/codex-proxy-rs.git --rev f2ea12c146c916ebe8908ffa0402ba213e83ec96 codex-proxy-plugin-cli
+      - name: Check and package an isolated copy
+        run: |
+          isolated=$(mktemp -d "$RUNNER_TEMP/example.XXXXXXXX")
+          mkdir "$isolated/tools" "$isolated/examples"
+          cp tools/check tools/package "$isolated/tools/"
+          cp -R "examples/$SLUG" "$isolated/examples/"
+          cd "$isolated"
+          bash tools/check "$SLUG"
+          bash tools/package "$SLUG" x86_64-unknown-linux-gnu
+
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: 1.99.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          package_json_file: catalog/package.json
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: catalog/pnpm-lock.yaml
+      - run: pnpm --dir catalog install --frozen-lockfile
+      - run: node tools/catalog.mjs --check
+      - run: pnpm --dir catalog lint
+      - run: pnpm --dir catalog build

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+if [[ $# != 1 || ! $1 =~ ^[a-z0-9][a-z0-9_-]*$ || ! -f "examples/$1/plugin.json" ]]; then
+  echo '用法：bash tools/check <示例目录名>' >&2
+  exit 2
+fi
+
+example="examples/$1"
+manifest="$example/backend/Cargo.toml"
+export RUST_MIN_STACK="${RUST_MIN_STACK:-16777216}"
+cargo fmt --manifest-path "$manifest" --check
+cargo clippy --manifest-path "$manifest" --all-targets --all-features --locked -- -D warnings
+cargo test --manifest-path "$manifest" --locked
+
+if [[ -d "$example/frontend" ]]; then
+  pnpm --dir "$example/frontend" install --frozen-lockfile
+  pnpm --dir "$example/frontend" lint
+fi

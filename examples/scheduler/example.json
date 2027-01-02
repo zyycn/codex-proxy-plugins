@@ -1,0 +1,31 @@
+{
+  "group": "路由与调度",
+  "requirement": "调度 v6，限定独立测试范围。选号建议由宿主复核资格并申请租约",
+  "source": "backend/src/scheduler.rs",
+  "labels": [
+    "候选账号",
+    "调度决定"
+  ],
+  "cases": [
+    {
+      "id": "load",
+      "label": "按负载选择",
+      "explanation": "先看可用性，再按在途请求数升序、权重降序选择。并列时按账号 ID 排序。"
+    },
+    {
+      "id": "pinned",
+      "label": "固定账号",
+      "explanation": "当前请求已固定到指定账号，即使其他账号更空闲，也不能分流。"
+    },
+    {
+      "id": "busy",
+      "label": "固定账号繁忙",
+      "explanation": "固定账号不可用，交回宿主决定是否等待。其他账号仍有空位也不能替换。"
+    },
+    {
+      "id": "full",
+      "label": "全部不可用",
+      "explanation": "没有能立即申请租约的候选，交回宿主继续处理。"
+    }
+  ]
+}
